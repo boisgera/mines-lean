@@ -5,19 +5,9 @@ On can give a link to the Lean playground `https://live.lean-lang.org`
 with pre-filled contents: use "https://live.lean-lang.org#code=..."
 where the ellipsis stands for the a URI component encoding of the source code.
 
-About encodeURIComponent: [MDN/Javascript docs]
+About encodeURIComponent: [MDN/JS docs]
 
-[MDN/Javascript docs]: https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent
--/
-
-/-!
-Notes:
-
-In the first stage, we
-  - encode everything with the %XX scheme,
-  - interpret no filename as request for usage
-  - drop anything after the first command-line argument.
-
+[MDN/JS docs]: https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent
 -/
 
 namespace Hex
@@ -48,10 +38,10 @@ def encodeAll (s : String) : String :=
 #guard encodeAll "A B C" = "%41%20%42%20%43"
 
 /-!
+[MDN/JS docs]:
 
 > encodeURIComponent() [...] escapes all characters except:
 >     A–Z a–z 0–9 - _ . ! ~ * ' ( )
-
 -/
 
 def encodeMinimal (s : String) : String :=
