@@ -1,0 +1,7 @@
+name = "lean-link"
+version = "0.1.0"
+defaultTargets = ["lean-link"]
+
+[[lean_exe]]
+name = "lean-link"
+root = "Main"

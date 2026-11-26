@@ -1,5 +1,3 @@
-import Mathlib
-
 /-!
 Source: https://github.com/leanprover-community/lean4web
 
@@ -60,7 +58,7 @@ def encodeMinimal (s : String) : String :=
   let bytes : List UInt8 := s.toUTF8.data.toList
   let hex := bytes.map
     fun byte =>
-      let char := byte.toChar
+      let char := Char.ofNat byte.toNat
       if (
         ('A' ≤ char && char ≤ 'Z') ||
         ('a' ≤ char && char ≤ 'z')||
@@ -78,27 +76,26 @@ def encode := encodeMinimal
 
 end URI
 
-namespace LeanLive
+namespace Lean
 
 def uri (source : String) : String :=
   let encodedSource := URI.encode source
   s!"https://live.lean-lang.org/#code={encodedSource}"
 
-#eval uri "def two := 1 + 1"
-
 /--
-info: https://live.lean-lang.org/#code=def%20two%20%3A%3D%201%20%2B%201-/
+info: https://live.lean-lang.org/#code=def%20two%20%3A%3D%201%20%2B%201
+-/
 #guard_msgs in
 #eval IO.println (uri "def two := 1 + 1")
 
-end LeanLive
+end Lean
 
 def usage : IO Unit :=
-  IO.println "Usage: lean-live LEAN-FILENAME"
+  IO.println "Usage: lean-link LEAN-FILE"
 
 def main (args : List String) : IO Unit := do
   match args with
   | [] => usage
   | filename :: _ =>
     let source ← IO.FS.readFile filename
-    IO.println (LeanLive.uri source)
+    IO.println (Lean.uri source)
