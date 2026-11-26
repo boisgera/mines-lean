@@ -2,9 +2,9 @@
 
 ## Lecture notes
 
-- Session 01: [Lean](Session01.lean), [Markdown](Session01.lean.md)
-- Session 02: [Lean](Session02.lean), [Markdown](Session02.lean.md)
-- Session 03: [Lean](Session03.lean), [Markdown](Session03.lean.md)
+- Session 01: [Lean](sessions/Session01.lean), [Markdown](sessions/Session01.lean.md)
+- Session 02: [Lean](sessions/Session02.lean), [Markdown](sessions/Session02.lean.md)
+- Session 03: [Lean](sessions/Session03.lean), [Markdown](sessions/Session03.lean.md)
 - Session 04: 🚧 *coming in 100 years...*
 
 ## Quizzes (Sessions 01 to 03)
