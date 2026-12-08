@@ -538,7 +538,7 @@ be used outside of a `do` block).
 -/
 
 /-!
-### Example: `m = Id`
+Example: `m = Id`
 
   - `pure : α → Id α := fun a => a`
   - `ma >>= f = f ma`, since `ma : Id α = α`, `f : α → Id β = α → β`
@@ -549,7 +549,7 @@ example (a : Nat) : (pure a : Id Nat) = a := rfl
 example (ma : Id Nat) (f : Nat → Id Nat) : (ma >>= f) = f ma := rfl
 
 /-!
-### Example: `m = Option`
+Example: `m = Option`
 
   - `pure : α → Option α := fun a => some a`
   - `ma >>= f` with `ma : Option α`, `f : α → Option β` and the result
