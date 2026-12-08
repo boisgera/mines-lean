@@ -435,7 +435,7 @@ def Option.fib2? (n : Nat) : Option Nat := do
 #eval Option.fib2? 13 -- some 233
 #eval Option.fib2? 14 -- none
 
-/-
+/-!
 Monad transformers
 --------------------------------------------------------------------------------
 

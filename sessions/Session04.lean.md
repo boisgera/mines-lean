@@ -434,8 +434,8 @@ def Option.fib2? (n : Nat) : Option Nat := do
 #eval Option.fib2? 10 -- some 55
 #eval Option.fib2? 13 -- some 233
 #eval Option.fib2? 14 -- none
+```
 
-/-
 Monad transformers
 --------------------------------------------------------------------------------
 
@@ -443,8 +443,8 @@ Monad transformers
 
   - [X] Combine both sugary version in `StateT Nat Option`.
         Pure magic, it works out of the box!
--/
 
+```lean4
 /-
 We combine our two previous versions of fib, into a single one,
 which can count and may fail. Its signature will be equal to:
