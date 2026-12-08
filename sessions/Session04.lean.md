@@ -186,8 +186,8 @@ def Id.fib' (n : Nat) : Nat := Id.run do
 -- Id.fib' (n : Nat) : Nat
 
 #guard Id.fib' 10 = 55
+```
 
-/-
 
 The state monad
 --------------------------------------------------------------------------------
@@ -204,8 +204,6 @@ The state monad
         (which means that we have to perform "manually" the +1 on the state).
   - [X] get, set, modify, rewrite.
 
--/
-```
 
 Our aim: compute the fib value AND the number of recursive calls to fib,
 using the naive algorithm.
