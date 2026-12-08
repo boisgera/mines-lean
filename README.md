@@ -22,6 +22,7 @@ Session 04:
 
 - [Quiz 6](quizzes/quizz-06.md)
 - [Quiz 7](quizzes/quizz-07.md)
+- [Quiz 8](quizzes/quizz-08.md)
 
 ## Projects
 
