@@ -505,7 +505,7 @@ of its definition are actually important: `pure` and `bind`
 /-!
 `m` is any monad (ex: `IO`, `Id`, `Option`, `StateM σ`, ...).
 
-- `pure : α → m α`** lifts a plain value `a : α` into the monad,
+- `pure : α → m α` lifts a plain value `a : α` into the monad,
 as the term `ma : m α`:
 
 ```mermaid
@@ -513,7 +513,7 @@ flowchart LR
   a(("a : α")) -- pure --> ma(("ma : m α"))
 ```
 
-- `bind : m α → (α → m β) → m β`** takes `ma : m α` and `f : α → m β`,
+- `bind : m α → (α → m β) → m β` takes `ma : m α` and `f : α → m β`,
 "extracts" (`←`) a value `a : α` from `ma`, then feeds it to `f` to get
 `mb : m β`:
 
