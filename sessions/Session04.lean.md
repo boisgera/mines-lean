@@ -157,9 +157,10 @@ def fib10 : Nat := Id.fib 10
 #guard fib10 = 55
 ```
 
-```lean4
 But if we don't want to take any chance, we can perform explicitly the
-conversion with `Id.run` which maps `(x : Id α)` to `(x : α)`: -/
+conversion with `Id.run` which maps `(x : Id α)` to `(x : α)`:
+
+```lean4
 #print Id.run
 -- @[implicit_reducible] protected def Id.run.{u_1} : {α : Type u_1} → Id α → α :=
 -- fun {α} x ↦ x
