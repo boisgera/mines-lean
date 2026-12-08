@@ -299,7 +299,7 @@ def Count.fibStateM (n : Nat) : CounterM Nat := fun (count : Nat) =>
     (fk + fk1, c2)
 ```
 
-Semantics in the `CounterM` monad:
+(Rough) semantics in the `CounterM` monad:
   - `return a`: output the value, don't change the state,
   - `sequencing`: "compose" the state updates sequentially,
   - `←` : apply the state update, return the value,
@@ -410,16 +410,18 @@ def Option.fib? (n : Nat) : Option Nat :=
           some sum
         else
           none
+```
 
-/- But luckily, `Option` is a monad, we can use `do` blocks!
 
-Semantics:
+But luckily, `Option` is a monad, we can use `do` blocks!
+
+(Rough) semantics:
  - `return a` : the same as `some a`,
  - `<- a?` : extract `a` if `a?` is `some a`, fail otherwise,
  - sequencing : combine actions, fails as soon as one failure happens.
 
--/
 
+```lean4
 #eval Option.fib? 10 -- some 55
 #eval Option.fib? 13 -- some 233
 #eval Option.fib? 14 -- none
@@ -445,8 +447,6 @@ Monad transformers
   - [X] Combine both sugary version in `StateT Nat Option`.
         Pure magic, it works out of the box!
 
-```lean4
-/-
 We combine our two previous versions of fib, into a single one,
 which can count and may fail. Its signature will be equal to:
 
@@ -458,8 +458,8 @@ or equivalently, `StateT Nat Option Nat`
 A monad transformer combines two monads to create anothe monad.
 Here `StateT σ m` combines the `StateM` monad and the `Option` monad.
 
--/
 
+```lean4
 abbrev CounterFailM := StateT Nat Option
 
 def StateT.fib (n : Nat) : CounterFailM Nat := do
@@ -473,8 +473,8 @@ def StateT.fib (n : Nat) : CounterFailM Nat := do
 
 #eval (StateT.fib 10).run 0 -- some (55, 177)
 #eval (StateT.fib 14).run 0 -- none
+```
 
-/-
 Theory
 ================================================================================
 
@@ -488,8 +488,6 @@ Theory
   - [X] desugar printing the timestamp and returning 0,
   - [ ] monadic laws (diagram only)
 
--/
-```
 
 `Monad` is defined in `Lean` from a lot of sub-layers, but only two pieces
 of its definition are actually important: `pure` and `bind`
@@ -504,7 +502,7 @@ of its definition are actually important: `pure` and `bind`
 
 `m` is any monad (ex: `IO`, `Id`, `Option`, `StateM σ`, ...).
 
-**`pure : α → m α`** lifts a plain value `a : α` into the monad,
+- `pure : α → m α`** lifts a plain value `a : α` into the monad,
 as the term `ma : m α`:
 
 ```mermaid
@@ -512,7 +510,7 @@ flowchart LR
   a(("a : α")) -- pure --> ma(("ma : m α"))
 ```
 
-**`bind : m α → (α → m β) → m β`** takes `ma : m α` and `f : α → m β`,
+- `bind : m α → (α → m β) → m β`** takes `ma : m α` and `f : α → m β`,
 "extracts" (`←`) a value `a : α` from `ma`, then feeds it to `f` to get
 `mb : m β`:
 
