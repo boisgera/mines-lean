@@ -2,6 +2,12 @@
 Lean ODEs
 ================================================================================
 
+
+```lean4
+namespace ODE
+```
+
+
 Introduction
 --------------------------------------------------------------------------------
 
@@ -25,12 +31,13 @@ x_{n+1} = x_n + f(t_n, x_n) dt
 $$
 
 We start with $(t_0, x_0)$ as the first pair and end the sequence as soon as
-we reach the first `n` for which `t_f \leq t_{n}`.
+we reach the first `n` for which `t_f ≤ t_{n}`.
 
+
+Basic solver
+--------------------------------------------------------------------------------
 
 ```lean4
-namespace ODE
-
 namespace V0
 ```
 
@@ -110,7 +117,12 @@ def sin_t (t x : Float) : Float :=
 
 
 end V0
+```
 
+Evaluation count
+--------------------------------------------------------------------------------
+
+```lean4
 namespace V1
 ```
 
@@ -219,7 +231,12 @@ Test your solver using the following examples:
 
 
 end V1
+```
 
+Partial vector fields
+--------------------------------------------------------------------------------
+
+```lean4
 namespace V2
 ```
 
