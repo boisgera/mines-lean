@@ -11,13 +11,13 @@ namespace ODE
 Introduction
 --------------------------------------------------------------------------------
 
-We develop a numeric solver for scalar differential equations
+We develop a numerical solver for scalar ordinary differential equations
 
 $$
-\dot{x} = f(t, x), t \in \mathbb{R}, x \in \mathbb{R}.
+\dot{x} = f(t, x), \quad t \in \mathbb{R},\ x \in \mathbb{R}.
 $$
 
-Given the function `f`, an initial value `x0`,
+Given the function `f`, an initial value `x`,
 an initial time `t0`, a final time `t1` and a time step
 `dt`, we compute a finite sequence of pairs $(t_n, x_n)$
 determined by the explicit Euler update rules:
@@ -31,7 +31,13 @@ x_{n+1} = x_n + f(t_n, x_n) dt
 $$
 
 We start with $(t_0, x_0)$ as the first pair and end the sequence as soon as
-we reach the first `n` for which `t_f ≤ t_{n}`.
+we reach the first $n$ for which $t_1 ≤ t_n$.
+
+Note: since floating-point numbers are only approximations of real numbers,
+the times $t_n$ computed by successive additions of `dt` are not exact.
+For example, with `t0 = 0.0` and `dt = 0.1`, ten steps give a time slightly
+smaller than `1.0`, so with `t1 = 1.0` an extra step is performed
+(this is why the examples below end at `t = 1.1`).
 
 
 Basic solver
@@ -41,16 +47,15 @@ Basic solver
 namespace V0
 ```
 
-Implement a function `step` that performs a one-step update to the pair `(t, x)`:
+Implement a function `step` that performs a one-step update of the pair `(t, x)`:
 
 ```lean4
 def step (f : Float → Float → Float) (t x dt : Float) : Float × Float :=
   sorry
 ```
 
-Use this function to implement the solver using a `do` block of that
-represents a term of type `Id (List (Float × Float))` in order to have
-an implementation based on loops (instead of recursion).
+Using a `do` block for the `Id` monad, implement a full solver which
+uses this `step` function repeatedly in a loop.
 
 ```lean4
 def solve (f : Float → Float → Float) (x : Float) (t0 t1 : Float) (dt : Float) :
@@ -128,7 +133,7 @@ namespace V1
 
 We now want to develop a solver that provides the previous solution as well
 as the number of times that the `f` function was evaluated. We will pack this
-information into a result, of type `Result`.
+information into a term of type `Result`.
 
 ```lean4
 structure Result where
@@ -136,14 +141,14 @@ structure Result where
   sol : List (Float × Float)
 ```
 
-Given the notation `CounterM` for the monad
+Given the abbreviation `CounterM` for the monad
 
 ```lean4
 abbrev CounterM := StateM Nat
 ```
 
-develop a function `counted` that builds from any classic vector field `f`
-the corresponding vector field that increment the count state by one each
+develop a function `counted` that builds, from any plain vector field `f`,
+the corresponding vector field that increments the count state by one each
 time that it is called.
 
 ```lean4
@@ -240,8 +245,8 @@ Partial vector fields
 namespace V2
 ```
 
-We modify the signature of our vector fields to account for functions
-who a defined for a subset of the $(t, x) \in \mathbb{R}\times \mathbb{R}$.
+We modify the signature of our vector fields to describe functions
+that are possibly only defined on a subset of $\mathbb{R}\times \mathbb{R}$.
 
 ```lean4
 def sqr_x? (t x : Float) : Option Float :=
@@ -257,22 +262,23 @@ def sin_t? (t x : Float) : Option Float :=
   some (Float.sin t)
 ```
 
-We know intend to develop a solver that will still count the number of
-calls to the vector fields and produce a sequence of values until the
-final time is reached or the solution gets out of the domain, in which
-case we will provide the solution up to this point.
+We want to develop a solver which outputs a result with either
 
-We want to introduce new monad `CounterFailM` to perform these computation,
-that combines `Option` and `State`. Which one of the definition
+  - a solution that reaches the final time or
+
+  - if the solution gets out of the domain, the solution up to this point.
+
+We want to introduce a new monad `CounterFailM` to perform these computations,
+that combines `Option` and `State`. Which one of the definitions
 `abbrev CounterFailM := StateT Nat Option` or
-`abbrev CounterFailM := OptionT StateM Nat` seems more appropriate?
-(Have a look at the definition of `StateM` and `OptionT` and at the two
-`examples` below that explicit what these monads represents)
+`abbrev CounterFailM := OptionT (StateM Nat)` seems more appropriate?
+(Have a look at the definitions of `StateM`, `StateT` and `OptionT` and at the
+two examples below, which spell out what these monads represent.)
 
 
 ```lean4
 abbrev CounterM := StateM Nat
-abbrev CounterFailM := sorry
+abbrev CounterFailM : Type → Type := sorry
 
 #print StateM
 -- @[reducible] def StateM.{u} : Type u → Type u → Type u :=
@@ -288,13 +294,14 @@ example {α : Type} : (StateT Nat Option α) = (Nat → Option (α × Nat)) := b
 -- @[implicit_reducible] def OptionT.{u, v} : (Type u → Type v) → Type u → Type v :=
 -- fun m α => m (Option α)
 
-example {α : Type} : OptionT CounterM α = (Nat → (Option) α × Nat) := by rfl
+example {α : Type} : OptionT CounterM α = (Nat → Option α × Nat) := by rfl
+```
 
-/-
-Adapt the `counted` function that given a vector field with a partial domain
-produces a function whose output is in `CounterFailM Float`.
--/
+Adapt the `counted` function so that, given a vector field with a partial
+domain, it produces a function whose output is in `CounterFailM Float`.
+Every call to the vector field should be counted, including the ones that fail.
 
+```lean4
 def counted (f : Float → Float → Option Float) : Float → Float → CounterFailM Float :=
   sorry
 
@@ -303,17 +310,17 @@ def sqrt_x := counted sqrt_x?
 def sin_t := counted sin_t?
 ```
 
-Adap the `step` function:
+Adapt the `step` function accordingly:
 
 ```lean4
-def step (f : Float → Float → CounterFailM Float) (t x dt : Float) : CounterFailM (Float × Float) := do
+def step (f : Float → Float → CounterFailM Float) (t x dt : Float) : CounterFailM (Float × Float) :=
   sorry
 ```
 
 Adapt `solveAux` into a `solveAuxFail` with the signature below.
 
-Note: in the do blocks associated to the `Option` and `OptionT m` monads,
-if you don't want the failure of a step to immediately fail the function,
+Note: in the `do` blocks associated with the `Option` and `OptionT m` monads,
+if you don't want the failure of a step to immediately fail the function itself,
 you can catch the failure and handle it:
 
 ```lean
@@ -329,21 +336,13 @@ structure Result where
   sol : List (Float × Float) := []
 
 def solveAuxFail (f : Float → Float → CounterFailM Float) (x : Float) (t0 t1 : Float) (dt : Float) :
-    CounterFailM Result := do
-  let mut samples := [(t0, x)]
-  let mut (t, x) := (t0, x)
-  while t < t1 do
-    try
-      (t, x) ← (step f t x dt)
-      samples := (t, x) :: samples
-    catch _ : Unit =>
-      break
-  let count ← get
-  return { count := count, sol := samples.reverse }
+    CounterFailM Result :=
+  sorry
 ```
 
-Note that `solveAuxFail`, despite its type signature, actually **cannot fail**.
-Wrap its usage into a `solveAux` function that reflects that more acurately:
+Note that `solveAuxFail`, despite its type signature, actually **cannot fail**
+if it is properly implemented.
+Wrap it into a `solveAux` function that reflects this more accurately:
 
 ```lean4
 def solveAux (f : Float → Float → CounterFailM Float) (x : Float) (t0 t1 : Float) (dt : Float) : CounterM Result := do
@@ -357,7 +356,7 @@ def solve (f : Float → Float → CounterFailM Float) (x : Float) (t0 t1 : Floa
   sorry
 ```
 
-Test you solver with the following examples:
+Test your solver with the following examples:
 
 ```lean4
 #eval solve (f := sqr_x) (x := 1.0) (t0 := 0.0) (t1 := 1.0) (dt := 0.1)
@@ -376,7 +375,7 @@ Test you solver with the following examples:
 --           (1.100000, 9.885238)] }
 ```
 
-Here there is a finite-time explosition, before the expected final time.
+Here the solution blows up in finite time, before the final time is reached:
 
 ```lean4
 #eval solve (f := sqr_x) (x := 1.0) (t0 := 0.0) (t1 := 100.0) (dt := 1.0)
@@ -405,7 +404,7 @@ Here there is a finite-time explosition, before the expected final time.
 --           (1.100000, 2.369197)] }
 ```
 
-Here we start out of the domain of definition of the vector field
+Here we start out of the domain of definition of the vector field:
 
 ```lean4
 #eval solve (f := sqrt_x) (x := -1.0) (t0 := 0.0) (t1 := 1.0) (dt := 0.1)
