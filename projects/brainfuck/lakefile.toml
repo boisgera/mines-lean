@@ -1,0 +1,7 @@
+name = "brainfuck"
+version = "0.1.0"
+defaultTargets = ["brainfuck"]
+
+[[lean_exe]]
+name = "brainfuck"
+root = "Main"
