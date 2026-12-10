@@ -25,7 +25,7 @@ x_{n+1} = x_n + f(t_n, x_n) dt
 $$
 
 We start with $(t_0, x_0)$ as the first pair and end the sequence as soon as
-we reach the first `n` for which `t_f \le t_{n}`.
+we reach the first `n` for which `t_f \leq t_{n}`.
 
 
 ```lean4
