@@ -1,0 +1,7 @@
+name = "lean-odes"
+version = "0.1.0"
+defaultTargets = ["lean-odes"]
+
+[[lean_exe]]
+name = "lean-odes"
+root = "Main"
