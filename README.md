@@ -28,3 +28,4 @@ Session 04:
 
 - [Lean Link](projects/lean-link)
 - [Lean Markdown](projects/lean-markdown)
+- [Lean ODEs](projects/lean-odes)
